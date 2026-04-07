@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaamReady — Interactive Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1A237E;
+    --orange: #FF6F00;
+    --blue-light: #E8EAF6;
+    --green: #22c55e;
+    --green-light: #EAF3DE;
+    --green-dark: #27500A;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --amber-light: #FAEEDA;
+    --amber-dark: #633806;
+    --red-light: #FCEBEB;
+    --red-dark: #791F1F;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f8f9fc;
+    --surface: #ffffff;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    color: var(--text);
+  }
+
+  /* ── Top bar ── */
+  .topnav {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 40px; height: 40px;
+    background: var(--orange);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 22px; height: 22px; }
+  .brand h1 { font-size: 20px; font-weight: 600; color: var(--blue); }
+  .brand p { font-size: 11px; color: var(--text-muted); }
+
+  .mode-switch {
+    display: flex;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    padding: 7px 20px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .mode-btn.active { background: var(--blue); color: #fff; }
+
+  /* ── Layout ── */
+  .layout {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* ── Phone frame ── */
+  .phone-wrap {
+    flex-shrink: 0;
+  }
+  .phone {
+    width: 310px;
+    min-height: 620px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 6px solid #1a1a2e;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06);
+    position: relative;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 26px;
+    background: #1a1a2e;
+    border-radius: 0 0 18px 18px;
+    z-index: 99;
+  }
+
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+
+  .statusbar {
+    background: var(--blue);
+    padding: 28px 18px 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .statusbar span { color: #fff; font-size: 11px; font-weight: 500; }
+
+  .topbar {
+    background: var(--blue);
+    padding: 8px 16px 16px;
+    color: #fff;
+  }
+  .topbar h2 { font-size: 15px; font-weight: 600; }
+  .topbar p { font-size: 11px; opacity: .72; margin-top: 2px; }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--bg);
+  }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .bottomnav {
+    border-top: 1px solid var(--border);
+    display: flex;
+    background: var(--surface);
+  }
+  .navitem {
+    flex: 1; padding: 8px 4px 6px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+    cursor: pointer; border: none;
+    background: none; color: var(--text-muted);
+    font-size: 10px; font-family: 'Poppins', sans-serif;
+    transition: color .15s;
+  }
+  .navitem svg { width: 18px; height: 18px; }
+  .navitem.active { color: var(--blue); }
+
+  /* ── Components ── */
+  .btn {
+    width: 100%; padding: 11px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: opacity .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .inp {
+    width: 100%; padding: 9px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; color: var(--text);
+    margin-bottom: 8px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .inp:focus { border-color: var(--blue); }
+
+  .badge {
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500;
+    display: inline-block;
+  }
+  .badge-green { background: var(--green-light); color: var(--green-dark); }
+  .badge-orange { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-red { background: var(--red-light); color: var(--red-dark); }
+
+  .tag {
+    font-size: 10px; padding: 2px 7px;
+    border-radius: 12px;
+    background: #f1f1f5; color: var(--text-muted);
+    display: inline-block; margin: 2px 2px 0 0;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+  .worker-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .worker-row:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .star { color: var(--orange); font-size: 12px; }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px; text-align: center; flex: 1;
+  }
+  .metric-val { font-size: 16px; font-weight: 600; }
+  .metric-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  .notif {
+    background: var(--surface);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+
+  .map-box {
+    height: 130px; background: #dde3f0;
+    border-radius: var(--radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; margin-bottom: 10px;
+  }
+  .map-road { position: absolute; background: #b8bfd4; border-radius: 2px; }
+
+  .progress-bar { height: 4px; border-radius: 2px; background: var(--border); margin: 6px 0 14px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--blue); }
+
+  .online-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); display: inline-block;
+    margin-right: 4px; animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .toggle-switch {
+    width: 38px; height: 21px;
+    background: var(--green);
+    border-radius: 11px; cursor: pointer;
+    position: relative; transition: background .2s;
+    flex-shrink: 0;
+  }
+  .toggle-switch .knob {
+    width: 17px; height: 17px;
+    background: #fff; border-radius: 50%;
+    position: absolute; top: 2px; right: 2px;
+    transition: .2s;
+  }
+  .toggle-switch.off { background: var(--border); }
+  .toggle-switch.off .knob { right: auto; left: 2px; }
+
+  label.lbl { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+  /* ── Right panel ── */
+  .right-panel { flex: 1; min-width: 260px; }
+  .panel-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .panel-section h3 { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--blue); }
+  .screen-btn {
+    display: block; width: 100%;
+    text-align: left; padding: 9px 12px;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--bg); cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px; color: var(--text);
+    margin-bottom: 6px; transition: all .15s;
+  }
+  .screen-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+  .screen-btn.current { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .tip-box {
+    background: var(--blue-light);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--blue);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .figma-steps li { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; padding-left: 4px; }
+  .figma-steps li::marker { color: var(--orange); font-weight: 600; }
+
+  .footer-note {
+    font-size: 11px; color: var(--text-muted);
+    text-align: center; margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top nav -->
+<div class="topnav">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+    </div>
+    <div>
+      <h1>KaamReady</h1>
+      <p>Interactive Prototype — Share with developer</p>
+    </div>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="btn-client" onclick="setMode('client')">Client view</button>
+    <button class="mode-btn" id="btn-worker" onclick="setMode('worker')">Worker view</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- Phone -->
+  <div class="phone-wrap">
+    <div class="phone">
+
+      <!-- ========= CLIENT SCREENS ========= -->
+
+      <!-- Splash -->
+      <div class="screen active" id="sc-splash">
+        <div style="background:var(--blue);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;padding-top:48px">
+          <div style="width:72px;height:72px;background:var(--orange);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" fill="rgba(255,255,255,.2)"/><path d="M20 10v10l7 4" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <h1 style="color:#fff;font-size:26px;font-weight:600;margin-bottom:6px">KaamReady</h1>
+          <p style="color:rgba(255,255,255,.65);font-size:13px;text-align:center;margin-bottom:10px;line-height:1.6">India's 24/7 skilled worker<br>marketplace</p>
+          <p style="color:var(--orange);font-size:11px;margin-bottom:32px;font-weight:500">Electrician · Plumber · Carpenter · Rajmistri</p>
+          <button class="btn btn-orange" onclick="go('sc-login')" style="margin-bottom:10px">I need help now</button>
+          <button onclick="go('sc-register-c')" style="background:rgba(255,255,255,.12);color:#fff;width:100%;padding:11px;border-radius:var(--radius);border:1px solid rgba(255,255,255,.25);font-family:'Poppins',sans-serif;font-size:13px;font-weight:500;cursor:pointer">I want to find work</button>
+          <p style="color:rgba(255,255,255,.4);font-size:10px;margin-top:20px">Verified via Aadhaar · Available 24/7 · 1–2 km matching</p>
+        </div>
+      </div>
+
+      <!-- Login -->
+      <div class="screen" id="sc-login">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Sign in</h2><p>Enter your mobile number</p></div>
+        <div class="content">
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">We'll send you a one-time password</p>
+          <label class="lbl">Mobile number</label>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <input class="inp" value="+91" style="width:54px;margin-bottom:0;text-align:center" readonly>
+            <input class="inp" placeholder="98765 43210" style="flex:1;margin-bottom:0">
+          </div>
+          <button class="btn btn-primary" onclick="go('sc-otp')">Send OTP</button>
+          <div class="divider"></div>
+          <p style="font-size:11px;color:var(--text-muted);text-align:center">New here? <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="go('sc-register-c')">Create account</span></p>
+          <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:6px;cursor:pointer" onclick="go('sc-splash')">← Back</p>
+        </div>
+      </div>
+
+      <!-- OTP -->
+      <div class="screen" id="sc-otp">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Enter OTP</h2><p>Sent to +91 98765 43210</p></div>
+        <div class="content">
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">6-digit code · expires in <span style="color:var(--orange);font-weight:500">4:58</span></p>
+          <div style="display:flex;gap:7px;margin-bottom:20px">
+            <input class="inp" value="4" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+            <input class="inp" value="8" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+            <input class="inp" value="3" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+            <input class="inp" value="7" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+            <input class="inp" value="2" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+            <input class="inp" value="1" style="width:38px;text-align:center;font-size:18px;font-weight:600;padding:8px 4px;margin-bottom:0">
+          </div>
+          <button class="btn btn-primary" onclick="go('sc-home')">Verify &amp; Continue</button>
+          <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:12px">Didn't receive it? <span style="color:var(--blue);cursor:pointer;font-weight:500">Resend OTP</span></p>
+        </div>
+      </div>
+
+      <!-- Home -->
+      <div class="screen" id="sc-home">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><h2>Namaskar, Rahul 👋</h2><p><span class="online-dot"></span>Pitampura, Delhi · 2 km radius</p></div>
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer">
+              <svg width="16" height="16" fill="none" stroke="white" stroke-width="1.8"><path d="M4 6h8M4 10h8"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="content">
+          <button class="btn btn-orange" onclick="go('sc-search')" style="margin-bottom:12px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px">
+            <svg width="14" height="14" fill="none" stroke="white" stroke-width="2"><path d="M12 2L2 12M2 2l10 10"/></svg>
+            SOS — Emergency booking
+          </button>
+          <p style="font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px">What do you need?</p>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px">
+            <div style="text-align:center;cursor:pointer" onclick="go('sc-search')">
+              <div style="background:var(--blue-light);border-radius:14px;padding:14px 6px 10px;margin-bottom:5px">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A237E" stroke-width="1.5" stroke-linecap="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z"/><path d="M13 2v7h7"/></svg>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted)">Electrician</span>
+            </div>
+            <div style="text-align:center;cursor:pointer" onclick="go('sc-search')">
+              <div style="background:var(--teal-light);border-radius:14px;padding:14px 6px 10px;margin-bottom:5px">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted)">Plumber</span>
+            </div>
+            <div style="text-align:center;cursor:pointer" onclick="go('sc-search')">
+              <div style="background:var(--amber-light);border-radius:14px;padding:14px 6px 10px;margin-bottom:5px">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted)">Carpenter</span>
+            </div>
+            <div style="text-align:center;cursor:pointer" onclick="go('sc-search')">
+              <div style="background:var(--red-light);border-radius:14px;padding:14px 6px 10px;margin-bottom:5px">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#791F1F" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted)">Rajmistri</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <p style="font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px">Nearby workers</p>
+          <div class="worker-row" onclick="go('sc-profile')">
+            <div class="avatar" style="background:var(--blue-light);color:var(--blue)">RK</div>
+            <div style="flex:1">
+              <p style="font-size:13px;font-weight:500">Ramesh Kumar</p>
+              <p style="font-size:11px;color:var(--text-muted)">Electrician · 0.8 km away</p>
+              <div style="margin-top:3px"><span class="badge badge-green">Available</span> <span class="tag">Aadhaar ✓</span></div>
+            </div>
+            <div style="text-align:right"><span class="star">★★★★★</span><p style="font-size:10px;color:var(--text-muted)">4.9 (87)</p></div>
+          </div>
+          <div class="worker-row" onclick="go('sc-profile')">
+            <div class="avatar" style="background:var(--teal-light);color:var(--teal-dark)">SK</div>
+            <div style="flex:1">
+              <p style="font-size:13px;font-weight:500">Suresh Khan</p>
+              <p style="font-size:11px;color:var(--text-muted)">Plumber · 1.2 km away</p>
+              <div style="margin-top:3px"><span class="badge badge-green">Available</span> <span class="tag">Police ✓</span></div>
+            </div>
+            <div style="text-align:right"><span class="star">★★★★</span><p style="font-size:10px;color:var(--text-muted)">4.6 (54)</p></div>
+          </div>
+          <div class="worker-row" onclick="go('sc-profile')">
+            <div class="avatar" style="background:var(--amber-light);color:var(--amber-dark)">MP</div>
+            <div style="flex:1">
+              <p style="font-size:13px;font-weight:500">Manoj Prasad</p>
+              <p style="font-size:11px;color:var(--text-muted)">Rajmistri · 1.9 km away</p>
+              <div style="margin-top:3px"><span class="badge badge-orange">Busy</span></div>
+            </div>
+            <div style="text-align:right"><span class="star">★★★★★</span><p style="font-size:10px;color:var(--text-muted)">4.8 (123)</p></div>
+          </div>
+        </div>
+        <div class="bottomnav">
+          <button class="navitem active" onclick="go('sc-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</button>
+          <button class="navitem" onclick="go('sc-search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Search</button>
+          <button class="navitem" onclick="go('sc-booking')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Bookings</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="screen" id="sc-search">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="cursor:pointer;opacity:.8;font-size:18px" onclick="go('sc-home')">←</span>
+            <div><h2>Find a worker</h2><p>Available within 2 km · Delhi</p></div>
+          </div>
+        </div>
+        <div class="content">
+          <input class="inp" placeholder="Search by trade or name...">
+          <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+            <span class="tag" style="cursor:pointer;background:var(--blue-light);color:var(--blue);font-weight:500">All</span>
+            <span class="tag" style="cursor:pointer">Electrician</span>
+            <span class="tag" style="cursor:pointer">Plumber</span>
+            <span class="tag" style="cursor:pointer">Carpenter</span>
+            <span class="tag" style="cursor:pointer">Painter</span>
+          </div>
+          <div class="map-box">
+            <div class="map-road" style="width:100%;height:10px;top:50%;transform:translateY(-50%)"></div>
+            <div class="map-road" style="width:10px;height:100%;left:42%"></div>
+            <div style="position:absolute;width:28px;height:28px;border-radius:50%;background:rgba(26,35,126,.12);top:38%;left:38%;animation:pulse 1.6s infinite"></div>
+            <div style="position:absolute;width:16px;height:16px;background:var(--blue);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:34%;left:40%"></div>
+            <div style="position:absolute;width:12px;height:12px;background:var(--orange);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:55%;left:62%"></div>
+            <div style="position:absolute;width:12px;height:12px;background:var(--orange);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:28%;left:68%"></div>
+            <span style="position:absolute;bottom:8px;right:10px;font-size:10px;color:var(--blue);font-weight:600">Live map</span>
+          </div>
+          @keyframes pulse { 0%{transform:scale(1);opacity:1} 100%{transform:scale(2.5);opacity:0} }
+          <div class="card" onclick="go('sc-profile')" style="cursor:pointer">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:var(--blue-light);color:var(--blue);width:44px;height:44px;font-size:14px">RK</div>
+              <div style="flex:1">
+                <p style="font-size:13px;font-weight:500">Ramesh Kumar</p>
+                <p style="font-size:11px;color:var(--text-muted)">Electrician · 0.8 km · Rs. 300–500/hr</p>
+                <div style="margin-top:4px"><span class="badge badge-green">Available now</span> <span class="tag">Aadhaar ✓</span></div>
+              </div>
+              <div><span class="star">★</span><span style="font-size:12px;font-weight:600"> 4.9</span></div>
+            </div>
+          </div>
+          <div class="card" onclick="go('sc-profile')" style="cursor:pointer">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:var(--teal-light);color:var(--teal-dark);width:44px;height:44px;font-size:14px">VR</div>
+              <div style="flex:1">
+                <p style="font-size:13px;font-weight:500">Vijay Rathore</p>
+                <p style="font-size:11px;color:var(--text-muted)">Electrician · 1.5 km · Rs. 250–400/hr</p>
+                <div style="margin-top:4px"><span class="badge badge-green">Available now</span></div>
+              </div>
+              <div><span class="star">★</span><span style="font-size:12px;font-weight:600"> 4.7</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Worker Profile -->
+      <div class="screen" id="sc-profile">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div style="background:var(--blue);padding:10px 16px 20px">
+          <span style="color:rgba(255,255,255,.75);cursor:pointer;font-size:13px" onclick="go('sc-home')">← Back</span>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+            <div class="avatar" style="background:rgba(255,255,255,.2);color:#fff;width:54px;height:54px;font-size:18px;font-weight:600">RK</div>
+            <div>
+              <p style="color:#fff;font-size:15px;font-weight:600">Ramesh Kumar</p>
+              <p style="color:rgba(255,255,255,.7);font-size:11px">Electrician · 12 yrs experience</p>
+              <span style="color:#FFD54F;font-size:13px">★★★★★</span><span style="color:#FFD54F;font-size:11px"> 4.9 · 87 jobs done</span>
+            </div>
+          </div>
+        </div>
+        <div class="content">
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <div class="metric"><div class="metric-val">87</div><div class="metric-lbl">Jobs</div></div>
+            <div class="metric"><div class="metric-val">0.8km</div><div class="metric-lbl">Away</div></div>
+            <div class="metric"><div class="metric-val" style="color:var(--green)">~4 min</div><div class="metric-lbl">ETA</div></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">
+            <span class="badge badge-blue">Aadhaar verified</span>
+            <span class="badge badge-green">Police verified</span>
+            <span class="badge badge-blue">Wiring cert.</span>
+            <span class="badge badge-blue">AC repair</span>
+          </div>
+          <div class="divider"></div>
+          <label class="lbl">Your rate proposal (Rs./hr)</label>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <input class="inp" type="number" value="400" id="rate-inp" style="width:110px;margin-bottom:0;font-size:16px;font-weight:600">
+            <span style="font-size:12px;color:var(--text-muted)">per hour</span>
+          </div>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Ramesh's usual rate: Rs. 300–500/hr</p>
+          <div class="divider"></div>
+          <p style="font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">Recent reviews</p>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:5px"><span class="star">★★★★★</span> "Fixed the short circuit in 20 min. Excellent!" — Priya S.</p>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px"><span class="star">★★★★★</span> "Very professional, came at midnight." — Amit K.</p>
+          <button class="btn btn-orange" onclick="go('sc-tracking')">Book Ramesh — Rs. <span id="rate-show">400</span>/hr</button>
+        </div>
+      </div>
+
+      <!-- Tracking -->
+      <div class="screen" id="sc-tracking">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Worker on the way</h2><p>Ramesh Kumar · ETA 4 minutes</p></div>
+        <div class="content">
+          <div class="map-box" style="height:160px;margin-bottom:12px">
+            <div class="map-road" style="width:100%;height:10px;top:50%;transform:translateY(-50%)"></div>
+            <div class="map-road" style="width:10px;height:100%;left:55%"></div>
+            <div style="position:absolute;width:18px;height:18px;background:var(--blue);border-radius:50% 50% 50% 0;transform:rotate(-45deg);top:34%;left:52%"></div>
+            <div style="position:absolute;width:14px;height:14px;background:var(--green);border-radius:50%;top:64%;left:24%"></div>
+            <div style="position:absolute;top:60%;left:18%;font-size:10px;color:var(--green-dark);font-weight:600">You</div>
+            <div style="position:absolute;top:22%;left:54%;font-size:10px;color:var(--blue);font-weight:600">Ramesh</div>
+            <svg width="90" height="50" style="position:absolute;top:42%;left:26%" viewBox="0 0 90 50" fill="none">
+              <path d="M5 42 Q45 5 85 22" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+            </svg>
+          </div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:var(--blue-light);color:var(--blue);width:42px;height:42px">RK</div>
+              <div style="flex:1"><p style="font-size:13px;font-weight:500">Ramesh Kumar</p><p style="font-size:11px;color:var(--text-muted)">0.8 km · Heading your way</p></div>
+              <div style="background:var(--teal-light);color:var(--teal-dark);border-radius:var(--radius);padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer">Call</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <div class="metric"><div class="metric-val" style="color:var(--green)">4 min</div><div class="metric-lbl">ETA</div></div>
+            <div class="metric"><div class="metric-val">Rs. 400</div><div class="metric-lbl">Agreed rate/hr</div></div>
+          </div>
+          <div class="notif"><p style="font-size:12px;font-weight:500">Booking confirmed</p><p style="font-size:11px;color:var(--text-muted);margin-top:2px">Payment held in escrow — released after you mark job complete</p></div>
+          <button class="btn btn-primary" onclick="go('sc-payment')">Mark job complete</button>
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div class="screen" id="sc-payment">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Payment</h2><p>Job completed · Release payment</p></div>
+        <div class="content">
+          <div class="card">
+            <p style="font-size:12px;font-weight:600;margin-bottom:10px">Job summary</p>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">Service</span><span>Electrical repair</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">Duration</span><span>1.5 hours</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--text-muted)">Rate</span><span>Rs. 400/hr</span></div>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-muted)">Subtotal</span><span>Rs. 600</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-muted)">Platform fee (2.5%)</span><span style="color:#A32D2D">Rs. 15</span></div>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Total</span><span>Rs. 600</span></div>
+          </div>
+          <label class="lbl" style="margin-bottom:8px">Pay via</label>
+          <div style="display:flex;gap:6px;margin-bottom:14px">
+            <div style="flex:1;border:2px solid var(--blue);border-radius:var(--radius);padding:9px;text-align:center;cursor:pointer;background:var(--blue-light)"><p style="font-size:12px;font-weight:600;color:var(--blue)">UPI</p></div>
+            <div style="flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:9px;text-align:center;cursor:pointer"><p style="font-size:12px">Card</p></div>
+            <div style="flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:9px;text-align:center;cursor:pointer"><p style="font-size:12px">Wallet</p></div>
+          </div>
+          <button class="btn btn-orange" onclick="go('sc-review')">Pay Rs. 600 via UPI</button>
+        </div>
+      </div>
+
+      <!-- Review -->
+      <div class="screen" id="sc-review">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Rate your experience</h2><p>Help others find great workers</p></div>
+        <div class="content" style="text-align:center">
+          <div class="avatar" style="background:var(--blue-light);color:var(--blue);width:64px;height:64px;font-size:22px;font-weight:600;margin:10px auto 10px">RK</div>
+          <p style="font-size:14px;font-weight:600;margin-bottom:2px">Ramesh Kumar</p>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:16px">Electrician · Job complete</p>
+          <div style="display:flex;justify-content:center;gap:10px;margin-bottom:18px" id="stars">
+            <span style="font-size:34px;cursor:pointer;color:var(--orange)" onclick="setStars(1)">★</span>
+            <span style="font-size:34px;cursor:pointer;color:var(--orange)" onclick="setStars(2)">★</span>
+            <span style="font-size:34px;cursor:pointer;color:var(--orange)" onclick="setStars(3)">★</span>
+            <span style="font-size:34px;cursor:pointer;color:var(--orange)" onclick="setStars(4)">★</span>
+            <span style="font-size:34px;cursor:pointer;color:var(--border)" onclick="setStars(5)">★</span>
+          </div>
+          <textarea class="inp" rows="3" placeholder="Write your review..." style="text-align:left;resize:none"></textarea>
+          <button class="btn btn-primary" onclick="go('sc-home')" style="margin-top:8px">Submit review</button>
+        </div>
+      </div>
+
+      <!-- Client Register -->
+      <div class="screen" id="sc-register-c">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Create account</h2><p>Find workers near you, anytime</p></div>
+        <div class="content">
+          <label class="lbl">Your full name</label>
+          <input class="inp" placeholder="Rahul Arora">
+          <label class="lbl">Mobile number</label>
+          <input class="inp" placeholder="+91 98765 43210">
+          <label class="lbl">Your area / locality</label>
+          <input class="inp" placeholder="Pitampura, Delhi">
+          <button class="btn btn-primary" onclick="go('sc-otp')">Get OTP →</button>
+          <div class="divider"></div>
+          <p style="font-size:11px;color:var(--text-muted);text-align:center">Already registered? <span style="color:var(--blue);cursor:pointer;font-weight:500" onclick="go('sc-login')">Sign in</span></p>
+        </div>
+      </div>
+
+      <!-- Booking list placeholder -->
+      <div class="screen" id="sc-booking">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>My bookings</h2><p>Recent &amp; upcoming jobs</p></div>
+        <div class="content">
+          <div class="card"><p style="font-size:12px;font-weight:500">Ramesh Kumar — Electrician</p><p style="font-size:11px;color:var(--text-muted);margin-top:3px">Today · Rs. 600 · <span class="badge badge-green">Completed</span></p></div>
+          <div class="card"><p style="font-size:12px;font-weight:500">Suresh Khan — Plumber</p><p style="font-size:11px;color:var(--text-muted);margin-top:3px">Yesterday · Rs. 350 · <span class="badge badge-green">Completed</span></p></div>
+          <div class="card"><p style="font-size:12px;font-weight:500">Manoj Prasad — Rajmistri</p><p style="font-size:11px;color:var(--text-muted);margin-top:3px">3 days ago · Rs. 1,200 · <span class="badge badge-green">Completed</span></p></div>
+        </div>
+        <div class="bottomnav">
+          <button class="navitem" onclick="go('sc-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</button>
+          <button class="navitem" onclick="go('sc-search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Search</button>
+          <button class="navitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Bookings</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
+        </div>
+      </div>
+
+      <!-- ========= WORKER SCREENS ========= -->
+
+      <!-- Worker Register -->
+      <div class="screen" id="sw-register">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Worker registration</h2><p>Step 1 of 3 — Identity</p></div>
+        <div class="content">
+          <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+          <label class="lbl">Full name (as on Aadhaar)</label>
+          <input class="inp" placeholder="Ramesh Kumar">
+          <label class="lbl">Aadhaar number</label>
+          <input class="inp" placeholder="XXXX  XXXX  XXXX">
+          <label class="lbl">Mobile number</label>
+          <input class="inp" placeholder="+91 98765 43210">
+          <div class="notif" style="margin-bottom:12px"><p style="font-size:11px;color:var(--text-muted)">An OTP will be sent to your Aadhaar-linked mobile for government verification</p></div>
+          <button class="btn btn-primary" onclick="go('sw-skills')">Send Aadhaar OTP →</button>
+        </div>
+      </div>
+
+      <!-- Worker Skills -->
+      <div class="screen" id="sw-skills">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Your skills</h2><p>Step 2 of 3 — What do you do?</p></div>
+        <div class="content">
+          <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+          <label class="lbl" style="margin-bottom:8px">Select your primary trade</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" id="trade-grid">
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center;border:2px solid var(--blue)" onclick="selectTrade(this)"><p style="font-size:12px;font-weight:600;color:var(--blue)">Electrician</p></div>
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center" onclick="selectTrade(this)"><p style="font-size:12px">Plumber</p></div>
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center" onclick="selectTrade(this)"><p style="font-size:12px">Carpenter</p></div>
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center" onclick="selectTrade(this)"><p style="font-size:12px">Rajmistri</p></div>
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center" onclick="selectTrade(this)"><p style="font-size:12px">Painter</p></div>
+            <div class="card" style="cursor:pointer;padding:10px;text-align:center" onclick="selectTrade(this)"><p style="font-size:12px">AC Repair</p></div>
+          </div>
+          <label class="lbl">Years of experience</label>
+          <input class="inp" type="number" value="12" placeholder="e.g. 5">
+          <label class="lbl">Your hourly rate (Rs.)</label>
+          <input class="inp" type="number" value="350" placeholder="e.g. 400">
+          <button class="btn btn-primary" onclick="go('sw-dashboard')">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Worker Dashboard -->
+      <div class="screen" id="sw-dashboard">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div style="background:var(--blue);padding:10px 16px 14px;color:#fff">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><h2 style="font-size:15px;font-weight:600">Namaskar, Ramesh</h2><p style="font-size:11px;opacity:.72">Electrician · Pitampura, Delhi</p></div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="online-dot"></span>
+              <span style="font-size:11px">Online</span>
+              <div id="online-toggle" class="toggle-switch" onclick="toggleOnline()"><div class="knob"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="content">
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <div class="metric"><div class="metric-val">Rs.2,340</div><div class="metric-lbl">Today's earnings</div></div>
+            <div class="metric"><div class="metric-val">6</div><div class="metric-lbl">Jobs</div></div>
+            <div class="metric"><div class="metric-val">4.9</div><div class="metric-lbl">Rating</div></div>
+          </div>
+          <div class="notif" style="border-left-color:var(--orange)">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><p style="font-size:12px;font-weight:600">New job request!</p><p style="font-size:11px;color:var(--text-muted);margin-top:2px">Electrical repair · 0.4 km · Rs. 400/hr</p></div>
+              <div style="display:flex;gap:5px">
+                <div style="background:var(--green-light);color:var(--green-dark);border-radius:var(--radius);padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap" onclick="go('sw-jobreq')">View</div>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <p style="font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px">Today's jobs</p>
+          <div class="worker-row">
+            <div style="flex:1"><p style="font-size:12px;font-weight:500">Fan wiring — Sector 14</p><p style="font-size:11px;color:var(--text-muted)">8:30 AM · 1 hr</p></div>
+            <span class="badge badge-green">Rs. 400</span>
+          </div>
+          <div class="worker-row">
+            <div style="flex:1"><p style="font-size:12px;font-weight:500">MCB replacement — Block B</p><p style="font-size:11px;color:var(--text-muted)">11:00 AM · 2 hrs</p></div>
+            <span class="badge badge-green">Rs. 700</span>
+          </div>
+          <div class="worker-row">
+            <div style="flex:1"><p style="font-size:12px;font-weight:500">Short circuit fix — Flat 302</p><p style="font-size:11px;color:var(--text-muted)">2:00 PM · 1.5 hrs</p></div>
+            <span class="badge badge-green">Rs. 585</span>
+          </div>
+          <div class="divider"></div>
+          <button class="btn btn-secondary" onclick="go('sw-upskill')" style="font-size:12px">Browse upskilling courses →</button>
+        </div>
+        <div class="bottomnav">
+          <button class="navitem active" onclick="go('sw-dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</button>
+          <button class="navitem" onclick="go('sw-jobreq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>Jobs</button>
+          <button class="navitem" onclick="go('sw-upskill')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Learn</button>
+          <button class="navitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
+        </div>
+      </div>
+
+      <!-- Job Request -->
+      <div class="screen" id="sw-jobreq">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar" style="background:var(--orange)"><h2>New job request</h2><p>Respond within 60 seconds</p></div>
+        <div class="content">
+          <div class="card">
+            <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase">Client details</p>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div class="avatar" style="background:var(--blue-light);color:var(--blue);width:42px;height:42px">RA</div>
+              <div><p style="font-size:13px;font-weight:500">Rahul Arora</p><p style="font-size:11px;color:var(--text-muted)">4.8 rating · 12 bookings done</p></div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 0"><span style="color:var(--text-muted)">Problem</span><span style="font-weight:500">Short circuit in kitchen</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 0"><span style="color:var(--text-muted)">Distance</span><span>0.4 km away</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 0"><span style="color:var(--text-muted)">Offered rate</span><span style="font-weight:600;color:var(--blue)">Rs. 400/hr</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:6px 0"><span style="color:var(--text-muted)">Urgency</span><span><span class="badge badge-red">Emergency</span></span></div>
+          </div>
+          <label class="lbl">Counter-offer (optional)</label>
+          <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+            <input class="inp" type="number" value="400" style="width:110px;margin-bottom:0;font-size:15px;font-weight:600">
+            <span style="font-size:12px;color:var(--text-muted)">Rs. per hour</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-orange" onclick="go('sw-dashboard')" style="flex:1">Accept job</button>
+            <button class="btn btn-secondary" onclick="go('sw-dashboard')" style="flex:1">Decline</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upskill -->
+      <div class="screen" id="sw-upskill">
+        <div class="statusbar"><span>9:41</span><span style="letter-spacing:2px">●●●</span></div>
+        <div class="topbar"><h2>Upskill yourself</h2><p>Earn badges · Get higher-paying jobs</p></div>
+        <div class="content">
+          <div style="background:var(--blue-light);border-radius:var(--radius-lg);padding:12px;margin-bottom:12px">
+            <p style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">Your current badges</p>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <span class="badge badge-blue">Basic wiring</span>
+              <span class="badge badge-blue">AC service</span>
+              <span class="badge" style="background:#D3D1C7;color:#444441">+ Earn more</span>
+            </div>
+          </div>
+          <p style="font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px">Recommended for you</p>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div style="flex:1"><p style="font-size:13px;font-weight:500;margin-bottom:3px">Solar panel installation</p><p style="font-size:11px;color:var(--text-muted)">8 lessons · Hindi · Certificate</p><div style="margin-top:6px"><span class="badge badge-orange">High demand</span></div></div>
+              <div style="text-align:right"><p style="font-size:14px;font-weight:600;color:var(--blue)">Rs. 299</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div style="flex:1"><p style="font-size:13px;font-weight:500;margin-bottom:3px">Electrical safety &amp; compliance</p><p style="font-size:11px;color:var(--text-muted)">5 lessons · Hindi · Certificate</p></div>
+              <div style="text-align:right"><p style="font-size:14px;font-weight:600;color:var(--green)">Free</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div style="flex:1"><p style="font-size:13px;font-weight:500;margin-bottom:3px">EV charging setup</p><p style="font-size:11px;color:var(--text-muted)">12 lessons · Hindi + English</p><div style="margin-top:6px"><span class="badge badge-blue">New</span></div></div>
+              <div style="text-align:right"><p style="font-size:14px;font-weight:600;color:var(--blue)">Rs. 499</p></div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="go('sw-dashboard')" style="font-size:12px">← Back to dashboard</button>
+        </div>
+      </div>
+
+    </div><!-- /phone -->
+  </div><!-- /phone-wrap -->
+
+  <!-- Right panel -->
+  <div class="right-panel">
+    <div class="panel-section">
+      <h3>Client screens</h3>
+      <button class="screen-btn" onclick="go('sc-splash');setActive(this)">Splash / landing</button>
+      <button class="screen-btn" onclick="go('sc-login');setActive(this)">Login</button>
+      <button class="screen-btn" onclick="go('sc-otp');setActive(this)">OTP verification</button>
+      <button class="screen-btn" onclick="go('sc-register-c');setActive(this)">Client registration</button>
+      <button class="screen-btn" onclick="go('sc-home');setActive(this)">Home — nearby workers</button>
+      <button class="screen-btn" onclick="go('sc-search');setActive(this)">Search + map</button>
+      <button class="screen-btn" onclick="go('sc-profile');setActive(this)">Worker profile + rate</button>
+      <button class="screen-btn" onclick="go('sc-tracking');setActive(this)">Live tracking</button>
+      <button class="screen-btn" onclick="go('sc-booking');setActive(this)">My bookings</button>
+      <button class="screen-btn" onclick="go('sc-payment');setActive(this)">Payment + 2.5% fee</button>
+      <button class="screen-btn" onclick="go('sc-review');setActive(this)">Review &amp; rating</button>
+    </div>
+    <div class="panel-section">
+      <h3>Worker screens</h3>
+      <button class="screen-btn" onclick="go('sw-register');setActive(this)">Aadhaar registration</button>
+      <button class="screen-btn" onclick="go('sw-skills');setActive(this)">Skills + trade selection</button>
+      <button class="screen-btn" onclick="go('sw-dashboard');setActive(this)">Worker dashboard</button>
+      <button class="screen-btn" onclick="go('sw-jobreq');setActive(this)">Job request + negotiate</button>
+      <button class="screen-btn" onclick="go('sw-upskill');setActive(this)">Upskill marketplace</button>
+    </div>
+    <div class="panel-section">
+      <h3>How to import into Figma</h3>
+      <div class="tip-box">Share this .html file with your developer friend. To import into Figma:</div>
+      <ol class="figma-steps" style="padding-left:20px">
+        <li>Open Figma → Plugins → search <strong>HTML to Figma</strong> (by Builder.io) → install it</li>
+        <li>Open this file in Chrome browser</li>
+        <li>Run the plugin → paste the local file URL or use the Chrome extension version</li>
+        <li>Each screen becomes an editable Figma frame</li>
+        <li>Alternatively: take screenshots of each screen and import as reference frames in Figma</li>
+      </ol>
+      <div style="height:8px"></div>
+      <div class="tip-box">Colors: <strong>#1A237E</strong> (blue) · <strong>#FF6F00</strong> (orange)<br>Font: Poppins 400 / 500 / 600<br>All screens are 310 × 620 px</div>
+    </div>
+  </div>
+
+</div>
+
+<p class="footer-note">KaamReady Prototype · Built for developer handoff · All screens interactive<br>310 × 620 px mobile frame · Poppins font · Blue #1A237E · Orange #FF6F00</p>
+
+<script>
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+function setMode(m) {
+  document.getElementById('btn-client').classList.toggle('active', m === 'client');
+  document.getElementById('btn-worker').classList.toggle('active', m === 'worker');
+  go(m === 'client' ? 'sc-splash' : 'sw-register');
+}
+function setActive(btn) {
+  document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('current'));
+  btn.classList.add('current');
+}
+function selectTrade(el) {
+  document.querySelectorAll('#trade-grid .card').forEach(c => {
+    c.style.border = '1px solid var(--border)';
+    c.querySelector('p').style.color = 'var(--text)';
+    c.querySelector('p').style.fontWeight = '400';
+  });
+  el.style.border = '2px solid var(--blue)';
+  el.querySelector('p').style.color = 'var(--blue)';
+  el.querySelector('p').style.fontWeight = '600';
+}
+function setStars(n) {
+  document.querySelectorAll('#stars span').forEach((s, i) => {
+    s.style.color = i < n ? 'var(--orange)' : 'var(--border)';
+  });
+}
+function toggleOnline() {
+  const t = document.getElementById('online-toggle');
+  t.classList.toggle('off');
+}
+const ri = document.getElementById('rate-inp');
+const rs = document.getElementById('rate-show');
+if (ri && rs) ri.addEventListener('input', () => { rs.textContent = ri.value; });
+</script>
+</body>
+</html>
